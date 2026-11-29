@@ -6,9 +6,8 @@ import {
 	Modal,
 	TextInput,
 	Group,
-	Card,
+	Box,
 	ActionIcon,
-	Code,
 } from '@mantine/core';
 import { useState, useRef, useEffect } from 'react';
 import { MoonStars, Sun, Trash } from 'tabler-icons-react';
@@ -96,15 +95,21 @@ export default function App() {
 				<div className='App'>
 					<Modal
 						opened={opened}
-						size={'md'}
+						size={'sm'}
 						title={'New Task'}
 						withCloseButton={false}
+						styles={{
+							title: {
+								fontWeight: 600,
+								letterSpacing: '-0.01em',
+							},
+						}}
 						onClose={() => {
 							setOpened(false);
 						}}
 						centered>
 						<TextInput
-							mt={'md'}
+							mt={'sm'}
 							ref={taskTitle}
 							placeholder={'Task Title'}
 							required
@@ -112,44 +117,49 @@ export default function App() {
 						/>
 						<TextInput
 							ref={taskSummary}
-							mt={'md'}
+							mt={'sm'}
 							placeholder={'Task Summary'}
 							label={'Summary'}
 						/>
-						<Group mt={'md'} position={'apart'}>
+						<Group mt={'lg'} position={'right'}>
 							<Button
 								onClick={() => {
 									setOpened(false);
 								}}
-								variant={'subtle'}>
+								variant={'subtle'}
+								color={'gray'}>
 								Cancel
 							</Button>
 							<Button
 								onClick={() => {
 									createTask();
 									setOpened(false);
-								}}>
+								}}
+								variant={'light'}>
 								Create Task
 							</Button>
 						</Group>
 					</Modal>
-					<Container size={550} my={40}>
-						<Group position={'apart'}>
+					<Container size={480} px={'md'} py={72}>
+						<Group position={'apart'} mb={'xl'}>
 							<Title
+								order={1}
 								sx={theme => ({
-									fontFamily: `Greycliff CF, ${theme.fontFamily}`,
-									fontWeight: 900,
+									fontFamily: theme.fontFamily,
+									fontWeight: 600,
+									letterSpacing: '-0.03em',
 								})}>
 								My Tasks
 							</Title>
 							<ActionIcon
-								color={'blue'}
 								onClick={() => toggleColorScheme()}
-								size='lg'>
+								variant={'subtle'}
+								color={'gray'}
+								size={'lg'}>
 								{colorScheme === 'dark' ? (
-									<Sun size={16} />
+									<Sun size={18} />
 								) : (
-									<MoonStars size={16} />
+									<MoonStars size={18} />
 								)}
 							</ActionIcon>
 						</Group>
@@ -157,29 +167,59 @@ export default function App() {
 							tasks.map((task, index) => {
 								if (task.title) {
 									return (
-										<Card withBorder key={index} mt={'sm'}>
-											<Group position={'apart'}>
-												<Text weight={'bold'}>{task.title}</Text>
+										<Box
+											key={index}
+											sx={theme => {
+												const dark = theme.colorScheme === 'dark';
+												return {
+													padding: `${theme.spacing.md}px ${theme.spacing.sm}px`,
+													borderBottom: `1px solid ${
+														dark ? theme.colors.dark[5] : theme.colors.gray[2]
+													}`,
+													borderRadius: theme.radius.sm,
+													transition: 'background-color 120ms ease',
+													'&:hover': {
+														backgroundColor: dark
+															? theme.colors.dark[6]
+															: theme.colors.gray[0],
+													},
+													'& .task-delete': {
+														opacity: 0,
+														transition: 'opacity 120ms ease',
+													},
+													'&:hover .task-delete, & .task-delete:focus': {
+														opacity: 1,
+													},
+													'@media (hover: none)': {
+														'& .task-delete': { opacity: 1 },
+													},
+												};
+											}}>
+											<Group position={'apart'} noWrap>
+												<Text weight={500}>{task.title}</Text>
 												<ActionIcon
+													className={'task-delete'}
 													onClick={() => {
 														deleteTask(index);
 													}}
-													color={'red'}
-													variant={'transparent'}>
-													<Trash />
+													color={'gray'}
+													variant={'subtle'}
+													size={'sm'}
+													aria-label={'Delete task'}>
+													<Trash size={16} />
 												</ActionIcon>
 											</Group>
-											<Text color={'dimmed'} size={'md'} mt={'sm'}>
+											<Text color={'dimmed'} size={'sm'} mt={4}>
 												{task.summary
 													? task.summary
 													: 'No summary was provided for this task'}
 											</Text>
-										</Card>
+										</Box>
 									);
 								}
 							})
 						) : (
-							<Text size={'lg'} mt={'md'} color={'dimmed'}>
+							<Text size={'sm'} mt={'md'} color={'dimmed'}>
 								You have no tasks
 							</Text>
 						)}
@@ -188,7 +228,8 @@ export default function App() {
 								setOpened(true);
 							}}
 							fullWidth
-							mt={'md'}>
+							variant={'light'}
+							mt={'xl'}>
 							New Task
 						</Button>
 					</Container>
